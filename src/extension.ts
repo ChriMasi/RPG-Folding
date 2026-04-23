@@ -328,7 +328,7 @@ class RpgHighlighter implements vscode.Disposable {
         continue;
       }
       if (patterns.do.test(lineText) || patterns.dow.test(lineText) || patterns.dou.test(lineText)) {
-        const kwRange = findKeywordRange(raw, /\bdo\b|\bdow\b|\bdou\b/i, onlyCol26 ? KEYWORD_COLUMN_INDEX : undefined);
+        const kwRange = findKeywordRange(raw, /\bdo\b|\bdow(?:eq|ne|gt|ge|lt|le)?\b|\bdou(?:eq|ne|gt|ge|lt|le)?\b/i, onlyCol26 ? KEYWORD_COLUMN_INDEX : undefined);
         const colorable = !!kwRange;
         stack.push({ type: 'do', start: i, colorable });
         if (kwRange) blockRanges.push(new vscode.Range(i, kwRange.start.character, i, kwRange.end.character));
@@ -342,7 +342,7 @@ class RpgHighlighter implements vscode.Disposable {
         continue;
       }
       if (patterns.select && patterns.select.test(lineText)) {
-        const kwRange = findKeywordRange(raw, /\bselect\b|\bcase(?:eq|ne|gt|ge|lt|le)?\b/i, onlyCol26 ? KEYWORD_COLUMN_INDEX : undefined);
+        const kwRange = findKeywordRange(raw, /\bselec(?:t)?\b|\bwh(?:eq|ne|gt|ge|lt|le)?\b|\bwhen(?:eq|ne|gt|ge|lt|le)?\b|\bcase(?:eq|ne|gt|ge|lt|le)?\b/i, onlyCol26 ? KEYWORD_COLUMN_INDEX : undefined);
         const colorable = !!kwRange;
         stack.push({ type: 'select', start: i, colorable });
         if (kwRange) blockRanges.push(new vscode.Range(i, kwRange.start.character, i, kwRange.end.character));
@@ -638,9 +638,9 @@ class RpgHighlighter implements vscode.Disposable {
 
   const onlyCol26 = getColumn26Setting();
   const ifKeyword = !!findKeywordRange(rawLine, /\bif(?:eq|ne|gt|ge|lt|le)?\b/i, onlyCol26 ? KEYWORD_COLUMN_INDEX : undefined);
-  const doKeyword = !!findKeywordRange(rawLine, /\bdo\b|\bdow\b|\bdou\b/i, onlyCol26 ? KEYWORD_COLUMN_INDEX : undefined);
+  const doKeyword = !!findKeywordRange(rawLine, /\bdo\b|\bdow(?:eq|ne|gt|ge|lt|le)?\b|\bdou(?:eq|ne|gt|ge|lt|le)?\b/i, onlyCol26 ? KEYWORD_COLUMN_INDEX : undefined);
   const forKeyword = !!findKeywordRange(rawLine, /\bfor\b/i, onlyCol26 ? KEYWORD_COLUMN_INDEX : undefined);
-  const selectKeyword = !!findKeywordRange(rawLine, /\bselect\b|\bcase(?:eq|ne|gt|ge|lt|le)?\b/i, onlyCol26 ? KEYWORD_COLUMN_INDEX : undefined);
+  const selectKeyword = !!findKeywordRange(rawLine, /\bselec(?:t)?\b|\bwh(?:eq|ne|gt|ge|lt|le)?\b|\bwhen(?:eq|ne|gt|ge|lt|le)?\b|\bcase(?:eq|ne|gt|ge|lt|le)?\b/i, onlyCol26 ? KEYWORD_COLUMN_INDEX : undefined);
   const srKeyword = !!findKeywordRange(rawLine, /\bBEGSR\b/i, onlyCol26 ? KEYWORD_COLUMN_INDEX : undefined);
   const elseKeyword = !!findKeywordRange(rawLine, /\belseif\b|\belse\b|\bx\d{2}\b/i, onlyCol26 ? KEYWORD_COLUMN_INDEX : undefined);
   const endifKeyword = !!findKeywordRange(rawLine, /\bendif\b/i, onlyCol26 ? KEYWORD_COLUMN_INDEX : undefined);
@@ -839,15 +839,15 @@ function buildPatterns(enableFreeForm: boolean) {
     else: /\belse\b/,
     endif: /\bendif\b/,
     do: /\bdo\b/,
-    dow: /\bdow\b/,
-    dou: /\bdou\b/,
+    dow: /\bdow(?:eq|ne|gt|ge|lt|le)?\b/,
+    dou: /\bdou(?:eq|ne|gt|ge|lt|le)?\b/,
     enddo: /\benddo\b/,
     for: /\bfor\b/,
     endfor: /\bendfor\b/,
   begsr: /\bBEGSR\b/i,
     endsr: /\bendsr\b/,
     // SELECT o CASE* (CASEQ/CASNE/..). Fold come blocco unico fino a ENDSL/ENDCS
-    select: /(?:\bselect\b|\bcase(?:eq|ne|gt|ge|lt|le)?\b)/,
+    select: /(?:\bselec(?:t)?\b|\bwh(?:eq|ne|gt|ge|lt|le)?\b|\bwhen(?:eq|ne|gt|ge|lt|le)?\b|\bcase(?:eq|ne|gt|ge|lt|le)?\b|\bother\b)/,
     endsl: /\bendsl\b/,
     endcs: /\bendcs\b/
   };
